@@ -21,3 +21,7 @@ vim.opt.number = true
 vim.signcolum = "number"
 
 vim.opt.mousescroll = "ver:0,hor:0"
+
+-- disable netrw on startup
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1

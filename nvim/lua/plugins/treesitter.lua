@@ -3,7 +3,7 @@ return {
 	build = ":TSUpdate",
 	event = { "BufReadPre", "BufNewFile" },
 	config = function()
-		local treesitter = require("nvim-treesitter.configs")
+		local treesitter = require("nvim-treesitter")
 
 		-- configure treesitter
 		treesitter.setup({ -- enable syntax highlighting
