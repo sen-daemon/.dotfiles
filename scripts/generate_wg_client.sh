@@ -9,7 +9,7 @@ function display_usage() {
 if [[ ( $@ == "--help") ||  $@ == "-h" ]]; then
 	display_usage
 	exit 0
-elif [ "$#" -ne 7 ]; then
+elif [ "$#" -ne 8 ]; then
 	echo "Incorrect number of arguments"
 	display_usage
 	exit 0
