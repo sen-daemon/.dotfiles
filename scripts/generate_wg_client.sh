@@ -2,7 +2,7 @@
 
 function display_usage() {
 	echo "Usage: $0 [base_vpn_ip] [client_name] [client_vpn_ip_suffix] [server_name] [server_external_address] [dns] [allow_client_interaction]"
-	echo "Example: $0 10.100.0. laptop 2 wg0 ddns.com:51820 192.168.1.2 0"
+	echo "Example: $0 10.100.0. laptop 2 wg0 ddns.com:51820 192.168.1.2 0 (assuming server public key exists at /etc/wireguard/$server_name.pub"
 }
 
 # usage details
@@ -27,28 +27,32 @@ server_external_address="$5"
 dns="$6"
 allow_client_interaction="$7"
 
-wg genkey | tee "${client_name}.key" | wg pubkey > "${client_name}.pub"
-wg genpsk > "${client_name}.psk"
+# generate client keys
+client_priv_key=$(wg genkey)
+client_pub_key=$(printf '%s' "$client_priv" | wg pubkey)
+client_psk=$(wg genpsk)
 
+# update server conf
 echo "# $client_name" >> /etc/wireguard/${server_name}.conf
 echo "[Peer]" >> /etc/wireguard/${server_name}.conf
-echo "PublicKey = $(cat "${client_name}.pub")" >> /etc/wireguard/${server_name}.conf
-echo "PresharedKey = $(cat "${client_name}.psk")" >> /etc/wireguard/${server_name}.conf
+echo "PublicKey = $client_pub_key" >> /etc/wireguard/${server_name}.conf
+echo "PresharedKey = $client_psk" >> /etc/wireguard/${server_name}.conf
 echo "AllowedIPs = $client_vpn_ip/32" >> /etc/wireguard/${server_name}.conf
 echo "" >> /etc/wireguard/${server_name}.conf
 
+# create client conf
 echo "[Interface]" > "${client_name}.conf"
 echo "Address = $client_vpn_ip/32" >> "${client_name}.conf"
 echo "DNS = ${dns}" >> "${client_name}.conf"
-echo "PrivateKey = $(cat "${client_name}.key")" >> "${client_name}.conf"
+echo "PrivateKey = $client_priv_key" >> "${client_name}.conf"
 echo "" >> "${client_name}.conf"
 echo "[Peer]" >> "${client_name}.conf"
-echo "PublicKey = $(cat server.pub)" >> "${client_name}.conf"
+echo "PublicKey = $(cat ${server_name}.pub)" >> "${client_name}.conf"
 echo "PresharedKey = $(cat "${client_name}.psk")" >> "${client_name}.conf"
 echo "Endpoint = $server_external_address" >> "${client_name}.conf"
 
 if (( allow_client_interaction)); then
-	echo "AllowedIPs = ${base_vpn_ip}0/24" >> "${name}.conf" # clients can see each other
+	echo "AllowedIPs = ${server_vpn_ip}/32, ${base_vpn_ip}0/24" >> "${client_name}.conf" # clients can see each other
 else
 	echo "AllowedIPs = ${server_vpn_ip}/32" >> "${client_name}.conf" # clients isolated from one another
 fi
