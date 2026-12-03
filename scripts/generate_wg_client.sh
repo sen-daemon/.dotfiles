@@ -1,8 +1,8 @@
 #!/bin/bash
 
 function display_usage() {
-	echo "Usage: $0 [base_vpn_ip] [client_name] [client_vpn_ip_suffix] [server_name] [server_external_address] [dns] [allow_client_interaction]"
-	echo "Example: $0 10.100.0. laptop 2 wg0 ddns.com:51820 192.168.1.2 0 (assuming server public key exists at /etc/wireguard/\$server_name.pub"
+	echo "Usage: $0 [vpn_ip_prefix] [client_name] [client_vpn_ip_suffix] [server_name] [server_external_address] [server_lan_prefix] [server_lan_dns_ip] [allow_client_interaction]"
+	echo "Example: $0 10.100.0. laptop 2 wg0 ddns.com:51820 192.168.1. 192.168.1.2 0 (assuming server public key exists at /etc/wireguard/\$server_name.pub"
 }
 
 # usage details
@@ -18,14 +18,15 @@ fi
 # only grant owner permission to newly created files
 umask 077
 
-base_vpn_ip="$1"
+vpn_ip_prefix="$1"
 client_name="$2"
 client_vpn_ip="$1$3"
 server_name="$4"
 server_vpn_ip="${1}1"
 server_external_address="$5"
-dns="$6"
-allow_client_interaction="$7"
+server_lan_prefix="$6"
+server_lan_dns_ip="$7"
+allow_client_interaction="$8"
 
 # generate client keys
 client_priv_key=$(wg genkey)
@@ -52,7 +53,7 @@ echo "PresharedKey = $client_psk" >> "${client_name}.conf"
 echo "Endpoint = $server_external_address" >> "${client_name}.conf"
 
 if (( allow_client_interaction)); then
-	echo "AllowedIPs = ${server_vpn_ip}/32, ${base_vpn_ip}0/24" >> "${client_name}.conf" # clients can see each other
+	echo "AllowedIPs = ${server_vpn_ip}/32, ${server_lan_prefix}0/24" >> "${client_name}.conf" # clients can see each other
 else
 	echo "AllowedIPs = ${server_vpn_ip}/32" >> "${client_name}.conf" # clients isolated from one another
 fi
