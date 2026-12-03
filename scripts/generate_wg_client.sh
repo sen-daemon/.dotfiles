@@ -44,7 +44,7 @@ echo "" >> /etc/wireguard/${server_name}.conf
 # create client conf
 echo "[Interface]" > "${client_name}.conf"
 echo "Address = $client_vpn_ip/32" >> "${client_name}.conf"
-echo "DNS = ${dns}" >> "${client_name}.conf"
+echo "DNS = ${server_lan_dns_ip}" >> "${client_name}.conf"
 echo "PrivateKey = $client_priv_key" >> "${client_name}.conf"
 echo "" >> "${client_name}.conf"
 echo "[Peer]" >> "${client_name}.conf"
