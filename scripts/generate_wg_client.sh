@@ -2,7 +2,7 @@
 
 function display_usage() {
 	echo "Usage: $0 [base_vpn_ip] [client_name] [client_vpn_ip_suffix] [server_name] [server_external_address] [dns] [allow_client_interaction]"
-	echo "Example: $0 10.100.0. laptop 2 wg0 ddns.com:51820 192.168.1.2 0 (assuming server public key exists at /etc/wireguard/$server_name.pub"
+	echo "Example: $0 10.100.0. laptop 2 wg0 ddns.com:51820 192.168.1.2 0 (assuming server public key exists at /etc/wireguard/\$server_name.pub"
 }
 
 # usage details
@@ -29,7 +29,7 @@ allow_client_interaction="$7"
 
 # generate client keys
 client_priv_key=$(wg genkey)
-client_pub_key=$(printf '%s' "$client_priv" | wg pubkey)
+client_pub_key=$(printf '%s' "$client_priv_key" | wg pubkey)
 client_psk=$(wg genpsk)
 
 # update server conf
@@ -48,7 +48,7 @@ echo "PrivateKey = $client_priv_key" >> "${client_name}.conf"
 echo "" >> "${client_name}.conf"
 echo "[Peer]" >> "${client_name}.conf"
 echo "PublicKey = $(cat ${server_name}.pub)" >> "${client_name}.conf"
-echo "PresharedKey = $(cat "${client_name}.psk")" >> "${client_name}.conf"
+echo "PresharedKey = $client_psk" >> "${client_name}.conf"
 echo "Endpoint = $server_external_address" >> "${client_name}.conf"
 
 if (( allow_client_interaction)); then
